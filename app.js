@@ -107,12 +107,15 @@ async function open(key, path, tag) {
 
 const un64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 
+// The private link ends in #<random key>. It is needed as well as the password, and browsers never send it to a server.
+const linkKey = /^#([a-z2-7]{26})$/.exec(location.hash.toLowerCase())?.[1];
+
 async function unlock(password) {
   const lock = await (await fetch('lock.json', { cache: 'no-cache' })).json();
   const typed = password.normalize('NFKC').trim();
   const tries = [...new Set([typed.toLowerCase().replace(/[\s_-]+/g, '-'), typed])]; // forgiving about capitals and spaces
   for (const t of tries) {
-    const base = await crypto.subtle.importKey('raw', enc.encode(t), 'PBKDF2', false, ['deriveKey']);
+    const base = await crypto.subtle.importKey('raw', enc.encode(`${linkKey}:${t}`), 'PBKDF2', false, ['deriveKey']);
     const kek = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: un64(lock.salt), iterations: lock.iterations },
       base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
     try {
@@ -244,6 +247,11 @@ async function share(list) {
 
 /* ---------- gate ---------- */
 
+if (!linkKey) {
+  $('gate-text').textContent = 'This link is missing its last part. Open the full link you were sent, including everything after the # sign.';
+  for (const el of $('gate-form').querySelectorAll('label, .pw-row, #pw-error, #pw-go')) el.hidden = true;
+}
+addEventListener('hashchange', () => { if (!state.album) location.reload(); }); // full link pasted over an incomplete one
 const warmUp = () => ask('init').catch(() => {});
 $('pw').addEventListener('input', warmUp, { once: true });
 $('pw-show').onclick = () => {
@@ -254,6 +262,7 @@ $('pw-show').onclick = () => {
 };
 $('gate-form').onsubmit = async (e) => {
   e.preventDefault();
+  if (!linkKey) return;
   $('pw-error').textContent = '';
   $('pw-go').disabled = true;
   $('pw-go').textContent = 'Opening';

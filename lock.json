@@ -1,1 +1,1 @@
-{"v": 1, "kdf": "PBKDF2-SHA256", "iterations": 600000, "salt": "/Pcd5RNE20iug4dDuAEoqg==", "iv": "T5lcGFpSDpsHwxo9", "key": "fc4x0phcMn4M4koaevy1LPkdL8GuExN8ycoUTPZ4nM2YdZsMNNcwvhkglqPt9Z24"}
+{"v": 2, "kdf": "PBKDF2-SHA256", "iterations": 600000, "salt": "O22nbp9nRbT1o9Yzw5wUoQ==", "iv": "rT+Y1NiWNXsMOhba", "key": "lMm38b06A1fDkeXSJw/7k3fY/IYvcxCZgFnTDUH4fmJ96RsisUc7BEpWrccfy0Ch"}

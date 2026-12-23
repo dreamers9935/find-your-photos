@@ -6,11 +6,11 @@ A password-protected album with no browse-all page. Take a selfie, or choose a p
 
 ## How it stays private
 
-- Photos and the face index are encrypted with AES-256-GCM. The key is itself locked by a password (PBKDF2-SHA256, 600,000 rounds). Neither the key nor the password is stored here.
+- Photos and the face index are encrypted with AES-256-GCM. That key is itself locked, and opens only with a password and the random key at the end of the private link together (PBKDF2-SHA256, 600,000 rounds). None of these are stored here.
 - Decryption, face detection and matching all run in the visitor's browser. The selfie is never uploaded, and the page's security policy blocks connections to any other site.
 - Location data and other camera metadata were removed from every photo.
 
-Anyone who has the password can open the whole album with enough technical effort, so share it only with people you trust.
+Anyone who has the private link and the password can open the whole album with enough technical effort, so share them only with people you trust.
 
 ## Files
 
@@ -18,7 +18,7 @@ Anyone who has the password can open the whole album with enough technical effor
 | --- | --- |
 | `index.html`, `app.css`, `app.js` | The page |
 | `worker.js` | Face detection and matching |
-| `lock.json` | The password-locked key |
+| `lock.json` | The locked album key |
 | `index.bin` | Encrypted face index and photo list |
 | `p/`, `t/` | Encrypted photos and thumbnails |
 
