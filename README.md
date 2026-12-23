@@ -1,6 +1,6 @@
 # Private photo finder
 
-A password-protected album where the only way in to the pictures is a selfie. Take one, and the page shows the photos you are in.
+A password-protected album with no browse-all page. Take a selfie, or choose a photo of yourself, and the page shows the photos you are in.
 
 **There are no viewable photos in this repository.** Every picture, thumbnail, file name and face print was encrypted before upload.
 

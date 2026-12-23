@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0d3b2e">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob: data:; media-src blob:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<title>Private album</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/rozha-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+</head>
+<body data-view="gate">
+
+<svg width="0" height="0" class="defs" aria-hidden="true">
+  <clipPath id="arch" clipPathUnits="objectBoundingBox">
+    <path d="M0 1V.36C0 .27 .035 .225 .1 .2C.115 .15 .165 .115 .235 .11C.265 .07 .33 .05 .39 .052C.43 .04 .475 .025 .5 0C.525 .025 .57 .04 .61 .052C.67 .05 .735 .07 .765 .11C.835 .115 .885 .15 .9 .2C.965 .225 1 .27 1 .36V1Z"/>
+  </clipPath>
+  <symbol id="arch-line" viewBox="0 0 100 100" preserveAspectRatio="none">
+    <path vector-effect="non-scaling-stroke" fill="none" stroke="currentColor" d="M0 100V36C0 27 3.5 22.5 10 20C11.5 15 16.5 11.5 23.5 11C26.5 7 33 5 39 5.2C43 4 47.5 2.5 50 0C52.5 2.5 57 4 61 5.2C67 5 73.5 7 76.5 11C83.5 11.5 88.5 15 90 20C96.5 22.5 100 27 100 36V100Z"/>
+  </symbol>
+</svg>
+
+<!-- 1. Password -->
+<main class="view gate" id="gate">
+  <form class="gate-form" id="gate-form" autocomplete="on">
+    <h1 tabindex="-1">This album is private</h1>
+    <p>Enter the password you were given to open it.</p>
+    <label for="pw">Password</label>
+    <div class="pw-row">
+      <input id="pw" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+      <button type="button" class="text-btn" id="pw-show" aria-pressed="false">Show</button>
+    </div>
+    <p class="field-error" id="pw-error" role="alert"></p>
+    <button class="btn" id="pw-go">Open album</button>
+  </form>
+</main>
+
+<!-- 2. Selfie -->
+<main class="view selfie" id="selfie" hidden>
+  <div class="mirror" id="mirror">
+    <div class="mirror-glass">
+      <video id="cam" playsinline muted hidden></video>
+      <canvas id="still" hidden></canvas>
+      <div class="mirror-empty" id="mirror-empty">
+        <svg viewBox="0 0 120 140" aria-hidden="true"><path d="M60 22c17 0 28 13 28 31 0 20-12 36-28 36S32 73 32 53c0-18 11-31 28-31Z"/><path d="M6 140c3-26 22-39 38-42 9 9 23 9 32 0 16 3 35 16 38 42"/></svg>
+      </div>
+      <div class="picker" id="picker"></div>
+    </div>
+    <svg class="mirror-frame" aria-hidden="true"><use href="#arch-line"/></svg>
+  </div>
+  <div class="selfie-copy">
+    <h1 id="selfie-title" tabindex="-1">Find every photo you’re in</h1>
+    <p id="selfie-text" aria-live="polite"></p>
+    <div class="bar" id="bar" hidden><i></i></div>
+    <div class="actions" id="actions-start">
+      <button class="btn" id="again" hidden>Try again</button>
+      <button class="btn" id="cam-open">Take a selfie</button>
+      <input type="file" id="file" accept="image/*" class="visually-hidden">
+      <label class="btn quiet" for="file">Choose a photo</label>
+      <button class="text-btn" id="back-results" hidden>Back to my photos</button>
+    </div>
+    <div class="actions" id="actions-cam" hidden>
+      <button class="btn" id="cam-snap">Take photo</button>
+      <button class="btn quiet" id="cam-close">Cancel</button>
+    </div>
+    <p class="privacy" id="privacy">Your selfie stays on this device. It is never uploaded.</p>
+    <button class="text-btn lock" data-lock>Lock album</button>
+  </div>
+</main>
+
+<!-- 3. Your photos -->
+<main class="view results" id="results" hidden>
+  <header class="top">
+    <div class="me">
+      <div class="me-arch"><canvas id="me-face" width="240" height="280"></canvas></div>
+      <div>
+        <h1 id="count" tabindex="-1"></h1>
+        <p id="count-sub"></p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn quiet dark" id="add-selfie">Add another selfie</button>
+      <button class="btn quiet dark" id="restart">Start over</button>
+      <button class="text-btn dark" data-lock>Lock album</button>
+    </div>
+    <div class="strips" id="strips"></div>
+  </header>
+
+  <section class="maybe" id="maybe" hidden aria-labelledby="maybe-title">
+    <div class="maybe-head">
+      <div>
+        <h2 id="maybe-title">Is this you?</h2>
+        <p id="maybe-text"></p>
+      </div>
+      <button class="btn quiet dark small" id="maybe-open" aria-expanded="false" aria-controls="maybe-row">Check now</button>
+    </div>
+    <div class="maybe-row" id="maybe-row" hidden></div>
+  </section>
+
+  <div class="tools" id="tools">
+    <div class="seg" id="company" role="group" aria-label="Who else is in the photo">
+      <button data-c="all" aria-pressed="true">All</button>
+      <button data-c="solo" aria-pressed="false">Just you</button>
+      <button data-c="few" aria-pressed="false">2 to 4 people</button>
+      <button data-c="many" aria-pressed="false">Groups</button>
+    </div>
+    <div class="tools-right">
+      <button class="text-btn dark" id="select">Select</button>
+      <button class="btn small" id="download">Download all</button>
+    </div>
+  </div>
+  <div id="album"></div>
+</main>
+
+<div class="tray" id="tray" hidden>
+  <span id="tray-count"></span>
+  <button class="text-btn" id="tray-clear">Cancel</button>
+  <button class="btn quiet small" id="tray-share" hidden>Share</button>
+  <button class="btn small" id="tray-save">Download</button>
+</div>
+
+<dialog class="light" id="light" aria-label="Photo">
+  <div class="light-stage" id="light-stage"><img id="light-img" alt=""><i class="ring" id="ring"></i></div>
+  <button class="nav prev" id="prev" aria-label="Previous photo"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button>
+  <button class="nav next" id="next" aria-label="Next photo"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button>
+  <div class="light-bar">
+    <p id="light-info"></p>
+    <button class="text-btn" id="light-not">Not me</button>
+    <button class="text-btn" id="light-ring" aria-pressed="false">Show my face</button>
+    <button class="btn quiet small" id="light-share" hidden>Share</button>
+    <button class="btn small" id="light-save">Download</button>
+    <button class="text-btn" id="light-close">Close</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden></div>
+<noscript>This album needs JavaScript to unlock and search photos on your device.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
